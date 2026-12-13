@@ -1,0 +1,25 @@
+# lid_lookup on chandlersbee, behind a Cloudflare Tunnel for chandlercorales.com.
+#
+# Host port: 127.0.0.1:5001
+# The app listens only on loopback so it is reachable by cloudflared on this
+# machine and is not published on the LAN. Port 5001 is free on chandlersbee;
+# 5000, 3001, 8000, 8787, and 9443 are already in use.
+#
+# Tunnel ingress:
+#   hostname: chandlercorales.com
+#   service:  http://127.0.0.1:5001
+#
+# Set SECRET_KEY in the environment (or a gitignored .env file) before
+# deploying. SESSION_COOKIE_SECURE defaults to 1 for HTTPS at the tunnel.
+
+services:
+  lid-lookup:
+    build: .
+    image: lid-lookup:local
+    container_name: lid-lookup
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:5001:5001"
+    environment:
+      SECRET_KEY: ${SECRET_KEY:-dev-secret-change-me}
+      SESSION_COOKIE_SECURE: ${SESSION_COOKIE_SECURE:-1}
